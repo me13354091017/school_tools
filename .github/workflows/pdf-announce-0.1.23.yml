@@ -1,39 +1,40 @@
-name: PDF unannounce 0.1.27
+name: PDF announce 0.1.28
 
-# 临时下架工作流：撤掉母站公告栏里的 0.1.27 条目并删除对应说明文件。
 on:
   push:
     paths:
-      - 'release-notes/pdf-0.1.27.md'
+      - 'release-notes/pdf-0.1.28.md'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  unannounce:
+  announce:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Remove announcement
+      - name: Insert announcement on top
         run: |
-          python3 - <<'PY'
-          import re
+          python3 - <<'PY2'
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          s2 = re.sub(r'\s*<li class="announcement-item">\s*<time datetime="2026-11-28">2026-11-28</time>\s*<p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0\.1\.27.*?</p>\s*</li>', '', s, flags=re.S)
-          if s2 == s:
-              print('no block found')
-          else:
-              p.write_text(s2, encoding='utf-8')
-              print('removed')
-          PY
+          if 'SCHOOL_TOOLS_PDF 更新 0.1.28' in s:
+              print('already announced')
+              raise SystemExit(0)
+          anchor = '<ul class="announcement-list">'
+          block = """<li class="announcement-item"><time datetime="2026-11-28">2026-11-28</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.28（浮动栏还原演示稿 + 另存为 + 打开提速）：一、浮动栏严格照演示稿还原——栏高 36、圆角 5、#F5F5F7 不透明底、无边框，按钮 30×32、间距 2，选中态改回「#D8DCE2 浅底 + 底部 13×3 强调色小条」，去掉 0.1.27 的图标文字和分组细分隔线，拖动块 36 见方、九点 18；二、激光笔并入笔这一组（笔右边就是激光），并改成只在激光模式才订阅窗口级笔/鼠标事件，平时书写完全不经过激光处理器；激光采样阈值提到 3 像素、上限 1200 点、20 毫秒统一重绘，长轨迹更跟手；三、新增另存为：PDF（把全部批注烘进新文件，原文件不动）、Word（每页 150dpi 图片写进 .docx，Word 直接打开）、UInk 墨迹，都在文件菜单里；四、打开 PDF 提速：墨迹库的文件指纹按「路径 + 大小 + 修改时间」缓存，命中就跳过整文件重新哈希，百兆教材再开快一截。下载：安装包 / 免安装压缩包（GitHub Release v0.1.28）。</p></li>"""
+          if anchor not in s:
+              raise SystemExit('anchor not found')
+          s = s.replace(anchor, anchor + '\n        ' + block, 1)
+          p.write_text(s, encoding='utf-8')
+          print('inserted')
+          PY2
       - name: Commit and push
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add index.html
-          git rm -f release-notes/pdf-0.1.27.md || true
-          git commit -m "announce: 下架 SCHOOL_TOOLS_PDF 0.1.27" || exit 0
+          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.28" || exit 0
           git push
