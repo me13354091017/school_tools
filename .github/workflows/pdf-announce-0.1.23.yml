@@ -1,9 +1,9 @@
-name: PDF announce 0.1.30
+name: PDF announce 0.1.31
 
 on:
   push:
     paths:
-      - 'release-notes/pdf-0.1.30.md'
+      - 'release-notes/pdf-0.1.31.md'
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,11 @@ jobs:
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          if 'SCHOOL_TOOLS_PDF 更新 0.1.30' in s:
+          if 'SCHOOL_TOOLS_PDF 更新 0.1.31' in s:
               print('already announced')
               raise SystemExit(0)
           anchor = '<ul class="announcement-list">'
-          block = """<li class="announcement-item"><time datetime="2026-11-29">2026-11-29</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.30（打开 UInk 白板 + 浮动栏左右自适应）：一、下掉 0.1.29 的「打开 Word」；二、文件菜单新增「打开 UInk」：按 .uink 里的画布尺寸建空白 PDF，把墨迹灌进去当白板继续写，之前写过的优先恢复；安装包登记 .uink 打开方式；三、浮动栏方向重做：按拖动块在屏幕左/右半边自动决定展开方向，贴边放不下自动翻向另一侧；四、修复收起后再展开栏消失、贴边自动展开被单击收回；五、文件菜单补定位与滚动，另存为 PDF / Word / UInk 不再被顶出屏幕。下载：安装包（GitHub Release v0.1.30）。</p></li>"""
+          block = """<li class="announcement-item"><time datetime="2026-11-29">2026-11-29</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.31（文件菜单直达另存为 + 收起展开加固）：一、顶部「文件」菜单直接列出另存为 PDF（含批注）、另存为 Word、另存为 UInk 墨迹、打开 UInk（白板），不用再去浮动栏「更多」里翻；另存成功会提示完整保存路径。二、浮动栏收起后再展开、贴边隐藏后鼠标移入自动展开，都会先按当前窗口尺寸重摆位置，避免栏被摆到屏幕外；拖到屏幕边缘放不下自动翻边。三、删除打开 Word；打开 .uink 按画布尺寸建空白 PDF 灌墨迹；安装包注册 .pdf 与 .uink 关联。下载：GitHub Release v0.1.31。</p></li>"""
           if anchor not in s:
               raise SystemExit('anchor not found')
           s = s.replace(anchor, anchor + '\n        ' + block, 1)
@@ -45,5 +45,5 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add index.html
-          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.30" || exit 0
+          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.31" || exit 0
           git push
