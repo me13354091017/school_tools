@@ -1,9 +1,9 @@
-name: PDF announce 0.1.32
+name: PDF announce 0.1.33
 
 on:
   push:
     paths:
-      - 'release-notes/pdf-0.1.32.md'
+      - 'release-notes/pdf-0.1.33.md'
   workflow_dispatch:
 
 permissions:
@@ -20,11 +20,11 @@ jobs:
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          if 'SCHOOL_TOOLS_PDF 更新 0.1.32' in s:
+          if 'SCHOOL_TOOLS_PDF 更新 0.1.33' in s:
               print('already announced')
               raise SystemExit(0)
           anchor = '<ul class="announcement-list">'
-          block = """<li class="announcement-item"><time datetime="2026-11-29">2026-11-29</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.32（UInk 新图标 + 文件默认关联）：一、重绘 .uink 专用图标：深蓝渐变底、白色 U 形笔迹、青色墨迹收尾，256 到 16 全尺寸，文件列表、开始菜单、打开方式里都认这个图标。二、安装包把 .uink 默认关联到本程序并注册 ProgID 图标，双击 .uink 直接进白板，不再落到记事本或图片查看器里显示「无效文件」。三、打开损坏或不是 UInk 的文件时，错误提示统一写明「无效文件：不是 UInk 墨迹 / 缺少画布尺寸 / 文件头无法解码」。四、UInk 仍是开放的 1.1 格式，格式本身没动。下载：GitHub Release v0.1.32。</p></li>"""
+          block = """<li class="announcement-item"><time datetime="2026-11-29">2026-11-29</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.33（Word 导出修复 + .uink 图标简化）：一、「另存为 Word」修好了：以前墨迹在后台线程直接画，WPF 的 Stroke 属于 UI 线程，跨线程直接报错；现在整页墨迹先在 UI 线程渲染成位图，再交给后台合成、编码，导出恢复正常。二、.uink 图标不再单独画，直接沿用 PDF 文件图标，只把中间的「PDF」换成「.uink」，一眼看出是同一家的文件。三、.uink 仍默认关联本程序，双击直接进白板。下载：GitHub Release v0.1.33。</p></li>"""
           if anchor not in s:
               raise SystemExit('anchor not found')
           s = s.replace(anchor, anchor + '\n        ' + block, 1)
@@ -36,5 +36,5 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add index.html
-          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.32" || exit 0
+          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.33" || exit 0
           git push
