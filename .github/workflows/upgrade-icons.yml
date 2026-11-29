@@ -1,0 +1,87 @@
+name: upgrade-icons
+
+on:
+  push:
+    paths:
+      - '.github/workflows/upgrade-icons.yml'
+      - '.github/scripts/upgrade_icons.py'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upgrade-icons
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Guard
+        id: guard
+        run: |
+          if [ -f .github/scripts/upgrade_icons.py ]; then
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install ImageMagick
+        if: steps.guard.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+      - name: Run upgrade
+        id: run
+        if: steps.guard.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 .github/scripts/upgrade_icons.py > /tmp/out.txt 2>&1
+          code=$?
+          cat /tmp/out.txt
+          echo "" >> /tmp/out.txt
+          echo "exit_code=$code" >> /tmp/out.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Commit fix
+        if: steps.guard.outputs.go == '1' && steps.run.outputs.code == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          {
+            echo "fix(icons): 低分辨率图标换更高清素材"
+            echo
+            tail -n 60 /tmp/out.txt
+          } > /tmp/msg.txt
+          git commit -F /tmp/msg.txt
+          git push
+
+      - name: Cleanup
+        if: steps.guard.outputs.go == '1' && steps.run.outputs.code == '0'
+        run: |
+          git rm -q .github/workflows/upgrade-icons.yml .github/scripts/upgrade_icons.py
+          git commit -m "chore: 移除一次性图标升级工作流"
+          git push
+
+      - name: Report failure
+        if: steps.guard.outputs.go == '1' && steps.run.outputs.code != '0'
+        run: |
+          cp /tmp/out.txt icon-upgrade-report.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon-upgrade-report.txt
+          git commit -m "chore: 图标升级运行报告"
+          git push
