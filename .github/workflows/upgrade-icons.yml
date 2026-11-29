@@ -1,0 +1,58 @@
+name: upgrade-icons
+
+on:
+  push:
+    paths:
+      - '.github/workflows/upgrade-icons.yml'
+      - '.github/scripts/upgrade_icons.py'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upgrade-icons
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+      - name: Run upgrade
+        id: run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 .github/scripts/upgrade_icons.py > /tmp/out.txt 2>&1
+          echo "exit_code=$?" >> /tmp/out.txt
+          cat /tmp/out.txt
+
+      - name: Commit report and changes
+        run: |
+          cp /tmp/out.txt icon-upgrade-report.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          {
+            echo "chore: 图标升级运行报告"
+            echo
+            tail -n 60 /tmp/out.txt
+          } > /tmp/msg.txt
+          git commit -F /tmp/msg.txt
+          git push
+
+      - name: Cleanup workflow
+        run: |
+          git rm -q .github/workflows/upgrade-icons.yml .github/scripts/upgrade_icons.py
+          git commit -m "chore: 移除一次性图标升级工作流"
+          git push
