@@ -1,0 +1,71 @@
+name: upgrade-icons
+
+on:
+  push:
+    paths:
+      - '.github/workflows/upgrade-icons.yml'
+      - '.github/scripts/upgrade_icons.py'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upgrade-icons
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Guard
+        id: guard
+        run: |
+          if [ -f .github/scripts/upgrade_icons.py ]; then
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install ImageMagick
+        if: steps.guard.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+      - name: Run upgrade
+        if: steps.guard.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/upgrade_icons.py > /tmp/out.txt 2>&1
+          cat /tmp/out.txt
+
+      - name: Commit and push
+        if: steps.guard.outputs.go == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          {
+            echo "fix(icons): 低分辨率图标换更高清素材"
+            echo
+            tail -n 60 /tmp/out.txt || true
+          } > /tmp/msg.txt
+          git commit -F /tmp/msg.txt
+          git push
+
+      - name: Cleanup
+        if: steps.guard.outputs.go == '1'
+        run: |
+          git rm -q .github/workflows/upgrade-icons.yml .github/scripts/upgrade_icons.py
+          git commit -m "chore: 移除一次性图标升级工作流"
+          git push
