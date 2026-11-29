@@ -14,6 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Remove stray build workflow
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          if [ -f .github/workflows/release.yml ]; then
+            git rm -f .github/workflows/release.yml
+            git commit -m "chore: 删除误加的构建工作流" || exit 0
+            git push
+          fi
       - name: Insert announcement on top
         run: |
           python3 - <<'PY2'
