@@ -1,0 +1,40 @@
+name: PDF announce 0.1.39
+
+on:
+  push:
+    paths:
+      - 'release-notes/pdf-0.1.39.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepend announcement
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'SCHOOL_TOOLS_PDF 更新 0.1.39' in s:
+              print('already announced')
+              raise SystemExit(0)
+          anchor = '<ul class="announcement-list">'
+          block = """<li class="announcement-item"><time datetime="2026-11-30">2026-11-30</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.39（ICC-CE 同款橡皮 + 激光笔调色）：一、橡皮擦改成 ICC-CE 同款——五档大小（很小 / 小 / 中 / 大 / 很大）加圆形 / 黑板擦两种形状，擦除范围与光标严格同尺寸，圆形橡皮显示圆形光标；二、设置页的默认橡皮同步改成档位 + 形状，旧文档的粗细记忆自动折算到最近档位；三、激光笔页签照毛笔（软笔）面板重做：多指书写 / 抬笔纠正、粗细滑条与细 2 / 中 5 / 粗 12 快捷档、实时预览、9 色激光调色盘，颜色与粗细真正作用到光轨。下载：GitHub Release v0.1.39。</p></li>"""
+          if anchor not in s:
+              raise SystemExit('anchor not found')
+          s = s.replace(anchor, anchor + '\n        ' + block, 1)
+          p.write_text(s, encoding='utf-8')
+          print('announcement inserted')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.39" || exit 0
+          git push
