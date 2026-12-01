@@ -1,0 +1,40 @@
+name: PDF announce 0.1.42
+
+on:
+  push:
+    paths:
+      - 'release-notes/pdf-0.1.42.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepend announcement
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'SCHOOL_TOOLS_PDF 更新 0.1.42' in s:
+              print('already announced')
+              raise SystemExit(0)
+          anchor = '<ul class="announcement-list">'
+          block = """<li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.42（多指书写墨迹落笔即存）：修复多指书写「写着有、松手就没、重开也没有」——抬笔时控制器没交出笔画就按手指实际轨迹自己补提交，直接进入页面墨迹集合，300ms 去抖后自动存库；收笔过程加异常兜底，报错也照样落墨。下载：GitHub Release v0.1.42。</p></li>"""
+          if anchor not in s:
+              raise SystemExit('anchor not found')
+          s = s.replace(anchor, anchor + '\n        ' + block, 1)
+          p.write_text(s, encoding='utf-8')
+          print('announcement inserted')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git commit -m "announce: SCHOOL_TOOLS_PDF 0.1.42" || exit 0
+          git push
