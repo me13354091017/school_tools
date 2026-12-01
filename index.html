@@ -240,6 +240,7 @@
         公告栏 <span class="announcement-label">更新日志</span>
     </h2>
     <ul class="announcement-list">
+        <li class="announcement-item"><time datetime="2026-12-02">2026-12-02</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.47（拖动浮动栏防穿透）：拖动浮动栏右侧九点拖动块时，激光笔会同时命中页面、边拖栏边出光。现在拖动块纳入栏体输入区判定，按下拖动块立即收掉已有光轨，拖动期间页面墨迹与激光输入整笔丢弃，不会再在页面上留线。下载：GitHub Release v0.1.47。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.46（墨迹保存根因修复）：页面墨迹层的 ContentControl 只设了模板、没有绑定 Content，画布的数据上下文因此为 null，笔迹写进了画布自己的临时集合，页模型始终是 0，保存才会提示「没有待保存的批注」。本版补上 Content 绑定，并在保存盘点时从外层页面项兜底归页；0.1.45 的画布补登记、强制补收笔与全量保存继续保留。升级前旧画布里的局部笔迹无法跨进程恢复，0.1.46 起新写的墨迹可正常保存并再次打开。下载：GitHub Release v0.1.46。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.45（墨迹保存修复 · 橡皮同步）：一、修「刚写的墨迹保存却说没有」——页面画布迟到登记导致多指笔迹只留在湿墨层，现在保存/关闭前按视觉树补登记并强制补收笔；二、关闭或切换文档不再只存脏页，所有有墨页全量落库，下次打开还在；三、PDF 批注与画板橡皮共用同一档粗细、同一面积擦/墨迹擦模式，任一侧调整即时同步，形状与光标统一黑板擦。下载：GitHub Release v0.1.45。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.44（墨迹保存定位）：保存时输出完整墨迹盘点（是否打开 PDF / 页数 / 画布数 / 页模型笔画 / 脏页 / 存储状态），落笔与画布装载也记日志；没打开 PDF 时保存改为明确提示。下载：GitHub Release v0.1.44。</p></li>
