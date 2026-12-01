@@ -240,6 +240,7 @@
         公告栏 <span class="announcement-label">更新日志</span>
     </h2>
     <ul class="announcement-list">
+        <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.43（墨迹保存修复）：解决「写完墨迹，保存却说没有待保存的批注」——抬笔回调丢失的会话 600ms 内自动补收笔落进笔画集合；点保存前强制清场并把画布笔画并回页模型；画笔编辑模式卡在 None 时自动恢复。下载：GitHub Release v0.1.43。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.42（多指书写墨迹落笔即存）：修复多指书写「写着有、松手就没、重开也没有」——抬笔时控制器没交出笔画就按手指实际轨迹自己补提交，直接进入页面墨迹集合，300ms 去抖后自动存库；收笔过程加异常兜底，报错也照样落墨。下载：GitHub Release v0.1.42。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.41（多指书写 + 橡皮回归画板样式）：一、多指书写改成按触点逐指分发，几根手指同时按下去就同时出墨，不再只认一根笔；二、橡皮面板改回画板（黑板）同款——面积擦里一根「粗细」滑块（1–30），橡皮统一黑板擦形状，光标也是黑板擦；三、激光笔抬笔后不再留红点：点按不留光斑，悬停光点静止即收，轨迹回收时补帧清场。下载：GitHub Release v0.1.41。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.40（修复激光笔残留光斑）：一、抬笔后笔尖光点立即消失，不再停在最后落点；二、轨迹保持 / 淡出结束时补一帧清场，最后那一帧不会再糊在页面上；三、触屏或手写笔抬笔后系统补发的鼠标移动不再被当成悬停，原地不会再留下一个光点。下载：GitHub Release v0.1.40。</p></li>
