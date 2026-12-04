@@ -240,6 +240,7 @@
         公告栏 <span class="announcement-label">更新日志</span>
     </h2>
     <ul class="announcement-list">
+        <li class="announcement-item"><time datetime="2026-12-04">2026-12-04</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 1.1.0（正式版：OCR 与转换导出）：一、扫描件 OCR 支持中文、英文和中英混合，识别结果可逐行校对；二、可保存为可搜索 PDF，也能把扫描件转成真实文字；三、可导出 Word、Excel、PowerPoint、HTML、Markdown、纯文本、JSON、EPUB 和逐页图片；四、导出 XLSX / CSV 前可检查识别出的表格；五、Word、Excel 可反向转成 PDF；六、测试通道改为独立测试仓库，测试版与正式版分开。下载：GitHub Release v1.1.0。</p></li>
         <li class="announcement-item"><time datetime="2026-12-02">2026-12-02</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 1.0.0（正式版：打印预览）：一、新增打印预览，打印机、页码范围、份数、方向、彩色 / 黑白、适合页面 / 实际大小、200 / 300 DPI 都能调；二、打印内容同时包含 PDF 原页和手写批注；三、修复预览翻页无响应，补上前后翻页按钮、鼠标滚轮、PageUp / PageDown 和方向键，快速翻页也不会旧图盖新页；四、文件菜单、顶部工具栏、Ctrl+P 三个入口都能打开。下载：GitHub Release v1.0.0。</p></li>
         <li class="announcement-item"><time datetime="2026-12-02">2026-12-02</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.47（拖动浮动栏防穿透）：拖动浮动栏右侧九点拖动块时，激光笔会同时命中页面、边拖栏边出光。现在拖动块纳入栏体输入区判定，按下拖动块立即收掉已有光轨，拖动期间页面墨迹与激光输入整笔丢弃，不会再在页面上留线。下载：GitHub Release v0.1.47。</p></li>
         <li class="announcement-item"><time datetime="2026-12-01">2026-12-01</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 0.1.46（墨迹保存根因修复）：页面墨迹层的 ContentControl 只设了模板、没有绑定 Content，画布的数据上下文因此为 null，笔迹写进了画布自己的临时集合，页模型始终是 0，保存才会提示「没有待保存的批注」。本版补上 Content 绑定，并在保存盘点时从外层页面项兜底归页；0.1.45 的画布补登记、强制补收笔与全量保存继续保留。升级前旧画布里的局部笔迹无法跨进程恢复，0.1.46 起新写的墨迹可正常保存并再次打开。下载：GitHub Release v0.1.46。</p></li>
