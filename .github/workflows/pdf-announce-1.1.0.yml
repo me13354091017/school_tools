@@ -1,0 +1,40 @@
+name: PDF announce 1.1.0
+
+on:
+  push:
+    paths:
+      - 'release-notes/pdf-1.1.0.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepend announcement
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'SCHOOL_TOOLS_PDF 更新 1.1.0' in s:
+              print('already announced')
+              raise SystemExit(0)
+          anchor = '<ul class="announcement-list">'
+          block = """<li class="announcement-item"><time datetime="2026-12-04">2026-12-04</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 1.1.0（正式版：OCR 与转换导出）：一、扫描件 OCR 支持中文、英文和中英混合，识别结果可逐行校对；二、可保存为可搜索 PDF，也能把扫描件转成真实文字；三、可导出 Word、Excel、PowerPoint、HTML、Markdown、纯文本、JSON、EPUB 和逐页图片；四、导出 XLSX / CSV 前可检查识别出的表格；五、Word、Excel 可反向转成 PDF；六、测试通道改为独立测试仓库，测试版与正式版分开。下载：GitHub Release v1.1.0。</p></li>"""
+          if anchor not in s:
+              raise SystemExit('anchor not found')
+          s = s.replace(anchor, anchor + '\n        ' + block, 1)
+          p.write_text(s, encoding='utf-8')
+          print('announcement inserted')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git commit -m "announce: SCHOOL_TOOLS_PDF 1.1.0" || exit 0
+          git push
