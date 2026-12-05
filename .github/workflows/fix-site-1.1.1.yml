@@ -1,0 +1,35 @@
+name: Fix site 1.1.1 announcement
+# 一次性：修正母站 1.1.1 公告措辞（去掉实际早已存在的清晰度上限），同步发布日志。用完即删。
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fix-site-1.1.1.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch
+        env:
+          PATCH_URL: https://aka.doubaocdn.com/s/dyvaagTevS
+          PATCH_SHA256: 6b8d3eeb54e706f75071942b2cea9eafb1c8c3f8361819abd0441342d2628e47
+        run: |
+          set -e
+          curl -fsSL "$PATCH_URL" -o /tmp/s.patch
+          echo "$PATCH_SHA256  /tmp/s.patch" | sha256sum -c -
+          git apply /tmp/s.patch
+          ! grep -q '墨迹保存清晰度上限' index.html
+          grep -q '浮动栏大小' index.html
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name site-bot
+          git config user.email site-bot@users.noreply.github.com
+          git add index.html release-notes/pdf-1.1.1.md
+          git commit -m 'docs: 修正 1.1.1 公告与发布日志措辞'
+          git push origin HEAD:main
