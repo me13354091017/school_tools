@@ -1,0 +1,41 @@
+name: PDF announce 1.2.0
+
+on:
+  push:
+    paths:
+      - 'release-notes/pdf-1.2.0.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepend announcement
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'SCHOOL_TOOLS_PDF 更新 1.2.0' in s:
+              print('already announced')
+              raise SystemExit(0)
+          anchor = '<ul class="announcement-list">'
+          block = """<li class="announcement-item"><time datetime="2026-12-17">2026-12-17</time><p class="announcement-content">SCHOOL_TOOLS_PDF 更新 1.2.0（正式版：板中板与 ClassIsland 联动优化）：一、板中板支持窗口化悬浮在 PDF 上方，可拖动与缩放，窗口化时改用 PDF 浮动批注栏并隐藏画板自带顶部批注栏；点击页码可从屏幕右侧打开白板页预览，支持实时缩略图、跳页、删除单页/全部。二、打开 PDF 两阶段加载、首屏提速，移动时自动降清晰度、静止恢复高清；双指手势在笔/橡皮/选择工具下全面可用；PDF 全屏按钮修复并铺满显示器，墨迹栏新增 ICCCE 外形。三、新增 ClassIsland 时间与课表联动与独立插件，设置页新增「联动设置」栏目，含联动总开关、课表/命令开关、上课自动打开板中板等选项，下课自动保存与自动关闭拆为独立开关。四、修复板中板实时墨迹、颜色同步、橡皮范围、DPI 缩放跳变与 PDF 保存黑边等问题。下载：GitHub Release v1.2.0。</p></li>"""
+          if anchor not in s:
+              raise SystemExit('anchor not found')
+          s = s.replace(anchor, anchor + '\n        ' + block, 1)
+          p.write_text(s, encoding='utf-8')
+          print('announcement inserted')
+          PY
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name 'me13354091017'
+          git config user.email '13354091017@163.com'
+          git add index.html
+          git commit -m "announce: SCHOOL_TOOLS_PDF 1.2.0" || exit 0
+          git push
