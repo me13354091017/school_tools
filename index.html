@@ -2332,7 +2332,12 @@
         return `data:image/svg+xml,${encodeURIComponent(svg)}`;
     };
 
-    document.querySelectorAll(".tool-card").forEach((card, cardIndex) => {
+    const toolCards = document.querySelectorAll(".tool-card");
+    const toolNames = Array.from(toolCards, card => card.querySelector(".tool-name")?.textContent.trim());
+    const nameCounts = new Map();
+    toolNames.forEach(name => nameCounts.set(name, (nameCounts.get(name) || 0) + 1));
+
+    toolCards.forEach((card, cardIndex) => {
         const categoryTitle = card.closest(".category")?.querySelector(".category-title")?.textContent.trim();
         const icon = categoryIcons[categoryTitle] || "💻";
         const toolIcon = document.createElement("span");
@@ -2342,8 +2347,12 @@
         const projectLink = card.querySelector(".project-btn");
         const repository = projectLink?.href.match(/github\.com\/([^/]+\/[^/?#]+)/i)?.[1].toLowerCase();
         const iconUrl = card.dataset.iconUrl || (repository && repositoryIcons[repository]);
-        const appName = card.querySelector(".tool-name")?.textContent.trim() || "APP";
-        const fallbackIconUrl = makeAppIconUrl(appName);
+        const appName = toolNames[cardIndex];
+        if (projectLink && appName) {
+            const category = nameCounts.get(appName) > 1 && categoryTitle ? `（${categoryTitle}）` : "";
+            projectLink.setAttribute("aria-label", `${projectLink.textContent.trim()} · ${appName}${category}`);
+        }
+        const fallbackIconUrl = makeAppIconUrl(appName || "APP");
         const image = document.createElement("img");
         image.alt = "";
         image.loading = cardIndex < 24 ? "eager" : "lazy";
